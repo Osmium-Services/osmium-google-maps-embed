@@ -228,7 +228,7 @@ class GoogleMapsEmbedController extends AdminController
     {
         $changed = \max($map['updated_at'] ?? '', $map['deleted_at'] ?? '', $map['created_at']);
 
-        return $this->formatMap($map) + ['updated_label' => \date('j M Y, g:ia', \strtotime((string) $changed))];
+        return $this->formatMap($map) + ['updated_label' => \date('j M Y, g:ia', (\strtotime((string) $changed) ?: 0))];
     }
 
     private function logChange(string $action, int $id, string $name): void
