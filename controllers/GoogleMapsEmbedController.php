@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\GoogleMapsEmbed\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\GoogleMapsEmbed\Models\GoogleMapsEmbed;
 use Osmium\Services\GoogleMapsEmbed\Models\GoogleMapsEmbedText;
@@ -23,7 +24,7 @@ class GoogleMapsEmbedController extends AdminController
 
     public function index(): void
     {
-        $maps = new GoogleMapsEmbed($this->osmium->dataSource);
+        $maps = new GoogleMapsEmbed($this->database());
 
         $this->data['admin']['isAdmin'] = $this->isAdmin();
         $this->data['admin']['maps'] = \array_map($this->formatMap(...), $maps->listAll());
@@ -46,7 +47,7 @@ class GoogleMapsEmbedController extends AdminController
     {
         $id = (int) $this->osmium->getStashedParam(key: 'id', default: 0); // Core moves query params out of $_GET
         $this->osmium->clearStashedQuerystring();
-        $map = $id ? (new GoogleMapsEmbed($this->osmium->dataSource))->getById($id) : null;
+        $map = $id ? (new GoogleMapsEmbed($this->database()))->getById($id) : null;
         $isMissing = !$map || $map['deleted_at'] !== null;
         if ($isMissing) $this->redirect('google-maps-embed/');
 
@@ -130,7 +131,7 @@ class GoogleMapsEmbedController extends AdminController
         $urlInvalid = !GoogleMapsEmbedText::isValidEmbedUrl($embedUrl);
         if ($urlInvalid) throw new \InvalidArgumentException('The URL must start with https://www.google.com/maps/embed - copy only the src value from the Google Maps embed code.');
 
-        $maps = new GoogleMapsEmbed($this->osmium->dataSource);
+        $maps = new GoogleMapsEmbed($this->database());
         $slugTaken = $maps->slugTaken(slug: $slug, excludeId: $id);
         if ($slugTaken) throw new \InvalidArgumentException('Another map (possibly a deleted one) already uses that slug');
 
@@ -156,7 +157,7 @@ class GoogleMapsEmbedController extends AdminController
      */
     private function deleteMap(int $id): array
     {
-        $maps = new GoogleMapsEmbed($this->osmium->dataSource);
+        $maps = new GoogleMapsEmbed($this->database());
         $map = $maps->getById($id);
         $isLive = $map && $map['deleted_at'] === null;
         if (!$isLive) throw new \InvalidArgumentException('Map not found');
@@ -170,7 +171,7 @@ class GoogleMapsEmbedController extends AdminController
     /** @return array<string, mixed> */
     private function restoreMap(int $id): array
     {
-        $maps = new GoogleMapsEmbed($this->osmium->dataSource);
+        $maps = new GoogleMapsEmbed($this->database());
         $map = $maps->getById($id);
         $isDeleted = $map && $map['deleted_at'] !== null;
         if (!$isDeleted) throw new \InvalidArgumentException('Deleted map not found');
@@ -190,7 +191,7 @@ class GoogleMapsEmbedController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \RuntimeException('Permission denied');
 
-        $maps = new GoogleMapsEmbed($this->osmium->dataSource);
+        $maps = new GoogleMapsEmbed($this->database());
         $map = $maps->getById($id);
         $isDeleted = $map && $map['deleted_at'] !== null;
         if (!$isDeleted) throw new \InvalidArgumentException('Deleted map not found');
@@ -238,5 +239,16 @@ class GoogleMapsEmbedController extends AdminController
             recordType: self::RECORD_TYPE,
             recordId: $id,
         );
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
     }
 }

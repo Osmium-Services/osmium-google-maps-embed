@@ -36,6 +36,7 @@ final class MapsAdminBarTest extends TestCase
     public function test_the_link_opens_that_maps_editor_with_the_services_own_icon(): void
     {
         $links = MapsAdminBar::links(['context' => 'google-map:3']);
+        $this->assertNotNull($links);
 
         $this->assertSame('google-maps-embed/edit/?id=3', $links[0]['path']);
         $this->assertSame('Edit map', $links[0]['label']);
