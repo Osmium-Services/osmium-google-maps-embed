@@ -55,6 +55,7 @@ class GoogleMapsEmbedController extends AdminController
         $this->setView('google-maps-embed/edit.phtml');
     }
 
+    /** @param array<string, mixed>|null $map */
     private function prepareFormData(int $id, ?array $map): void
     {
         $this->data['admin']['map'] = [
@@ -74,7 +75,7 @@ class GoogleMapsEmbedController extends AdminController
         return $wasSaved;
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -110,6 +111,10 @@ class GoogleMapsEmbedController extends AdminController
     // Action helpers
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function save(int $id, array $input): array
     {
         $name = \trim((string) ($input['name'] ?? ''));
@@ -145,7 +150,10 @@ class GoogleMapsEmbedController extends AdminController
         return ['success' => true, 'id' => $id];
     }
 
-    /** Soft delete: a restore brings the map back */
+    /**
+     * Soft delete: a restore brings the map back
+     * @return array<string, mixed>
+     */
     private function deleteMap(int $id): array
     {
         $maps = new GoogleMapsEmbed($this->osmium->dataSource);
@@ -159,6 +167,7 @@ class GoogleMapsEmbedController extends AdminController
         return ['success' => true];
     }
 
+    /** @return array<string, mixed> */
     private function restoreMap(int $id): array
     {
         $maps = new GoogleMapsEmbed($this->osmium->dataSource);
@@ -172,7 +181,10 @@ class GoogleMapsEmbedController extends AdminController
         return ['success' => true];
     }
 
-    /** Admins only, and only from the bin */
+    /**
+     * Admins only, and only from the bin
+     * @return array<string, mixed>
+     */
     private function permanentlyDeleteMap(int $id): array
     {
         $notAdmin = !$this->isAdmin();
@@ -193,6 +205,10 @@ class GoogleMapsEmbedController extends AdminController
     // Formatting
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $map
+     * @return array<string, mixed>
+     */
     private function formatMap(array $map): array
     {
         $updated = $map['updated_at'] ?? $map['deleted_at'] ?? null;
@@ -204,6 +220,10 @@ class GoogleMapsEmbedController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $map
+     * @return array<string, mixed>
+     */
     private function formatRecentMap(array $map): array
     {
         $changed = \max($map['updated_at'] ?? '', $map['deleted_at'] ?? '', $map['created_at']);

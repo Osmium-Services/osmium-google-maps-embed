@@ -19,7 +19,10 @@ class GoogleMapsEmbed extends Model
         parent::__construct(database: $database, tableName: 'google_maps_embeds');
     }
 
-    /** Every live map, by name */
+    /**
+     * Every live map, by name
+     * @return list<array<string, mixed>>
+     */
     public function listAll(): array
     {
         $this->database->query($this->loadSqlFile('map-list.sql'));
@@ -27,7 +30,10 @@ class GoogleMapsEmbed extends Model
         return $this->database->resultset();
     }
 
-    /** Maps created or changed in the last 24 hours, newest change first, capped at 10 */
+    /**
+     * Maps created or changed in the last 24 hours, newest change first, capped at 10
+     * @return list<array<string, mixed>>
+     */
     public function listRecent(): array
     {
         $this->database->query($this->loadSqlFile('map-list-recent.sql'));
@@ -35,7 +41,10 @@ class GoogleMapsEmbed extends Model
         return $this->database->resultset();
     }
 
-    /** Every map in the bin, most recently deleted first */
+    /**
+     * Every map in the bin, most recently deleted first
+     * @return list<array<string, mixed>>
+     */
     public function listDeleted(): array
     {
         $this->database->query($this->loadSqlFile('map-list-deleted.sql'));
@@ -43,7 +52,10 @@ class GoogleMapsEmbed extends Model
         return $this->database->resultset();
     }
 
-    /** A map whether or not it is deleted (check deleted_at), or null when there is no such map */
+    /**
+     * A map whether or not it is deleted (check deleted_at), or null when there is no such map
+     * @return array<string, mixed>|null
+     */
     public function getById(int $id): ?array
     {
         $this->database->query($this->loadSqlFile('map-get.sql'));
@@ -53,7 +65,10 @@ class GoogleMapsEmbed extends Model
         return $map === false ? null : $map;
     }
 
-    /** The live map with this slug, or null */
+    /**
+     * The live map with this slug, or null
+     * @return array<string, mixed>|null
+     */
     public function findBySlug(string $slug): ?array
     {
         $this->database->query($this->loadSqlFile('map-get-by-slug.sql'));
